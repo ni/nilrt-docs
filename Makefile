@@ -48,7 +48,7 @@ clean :
 .PHONY : clean
 
 
-linkcheck :
+linkcheck : all
 	$(MAKE) -C docs linkcheck
 .PHONY : linkcheck
 

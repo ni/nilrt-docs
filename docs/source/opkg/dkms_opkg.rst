@@ -140,6 +140,7 @@ Other simple kernel module source examples can be found in that document, and th
 
 The source code has been modified slightly to account for the default logging levels in the NI Linux Real-Time OS.
 That is, the ``printk`` functions have been modified to log at the ``KERN_NOTICE`` level rather than ``KERN_INFO`` level to more easily demonstrate logging functionality.
+It also declares a ``MODULE_LICENSE``, which current kernels require in order to build the module.
 
 
 .. literalinclude:: source_files/dkms-opkg/usr/src/hello-0.1/hello.c

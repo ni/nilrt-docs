@@ -31,7 +31,8 @@ The following software and hardware are required to follow this tutorial:
 
 - NI Linux Real-Time System with one of the following access to the online NI Repositories
 - Source code for a Linux Package
-    - NI recommends using the “Hello, World!” source :download:`available here <source_files/opkg-intro.tar.gz>` for this tutorial. Or you may use your own source or even pre-built shared libraries.
+
+  - NI recommends using the “Hello, World!” source :download:`available here <source_files/opkg-intro.tar.gz>` for this tutorial. Or you may use your own source or even pre-built shared libraries.
 
 
 Opkg
@@ -131,13 +132,13 @@ The easiest way to create an IPK is to use the ``opkg-build`` command provided b
    tar -xaf opkg-intro.tar.gz
    opkg-build ./opkg-intro .
 
-This will create a new file called ``opkg-intro_1.0.0_any.ipk`` in the current directory.
+This will create a new file called ``opkg-intro_1.0.0_all.ipk`` in the current directory.
 
 The IPK can be installed directly to the system using opkg.
 
 .. code:: bash
 
-   opkg install ./opkg-intro_1.0.0_any.ipk
+   opkg install ./opkg-intro_1.0.0_all.ipk
 
 
 Maintainer Scripts

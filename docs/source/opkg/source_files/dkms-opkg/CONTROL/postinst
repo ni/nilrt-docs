@@ -8,7 +8,9 @@ case "$1" in
 		if [ -x /usr/lib/dkms/common.postinst ]; then
 			/usr/lib/dkms/common.postinst $DKMS_NAME $DKMS_VERSION /usr/share/$DKMS_PACKAGE_NAME "" $2
 		else
-			echo "ERROR IN POSTINST SCRIPT\n"
+			echo "ERROR: /usr/lib/dkms/common.postinst is missing or not executable." >&2
+			echo "The installed DKMS version is too old to register $DKMS_PACKAGE_NAME." >&2
+			echo "Upgrade DKMS to a more current version and reinstall this package." >&2
 			exit 1
 		fi
 	;;

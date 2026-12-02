@@ -81,7 +81,7 @@ To rebuild the baseline, run:
 
 .. note::
    Before rebuilding the baseline, consider running a manual check first
-   (see `Checking Status`_) and reviewing any unexpected differences.
+   (refer to `Checking Status`_) and reviewing any unexpected differences.
    Rebuilding the baseline accepts the current filesystem state as trusted.
 
 This rebuilds the baseline in the background from the current filesystem state
@@ -100,8 +100,9 @@ Changes Reported When the Baseline Is Rebuilt
 
 When the baseline is rebuilt after an ``opkg`` command, AIDE compares the
 filesystem with the previous baseline and logs the differences to
-``/var/log/messages``. If every change comes from the packages that were installed, upgraded, or removed, a
-``daemon.info`` line similar to the following is logged::
+``/var/log/messages``. If every change comes from the packages that were
+installed, upgraded, or removed, a ``daemon.info`` line similar to the following
+is logged::
 
    aide-init: rebaseline: changes since the previous baseline are from opkg packages: Added entries: 2 Removed entries: 0 Changed entries: 0 [report: /var/log/aide/aide-update.20261029-121527.log]
 
@@ -112,8 +113,8 @@ them::
 
 The full list is at the end of the named report. Review these changes: they were
 made outside of ``opkg`` operations and are included in the new baseline, so
-later checks no longer report them. Changes to ``/etc/firewalld/zones/`` are expected when an
-installed or removed package opens or closes firewall ports.
+later checks no longer report them. Changes to ``/etc/firewalld/zones/`` are
+expected when an installed or removed package opens or closes firewall ports.
 
 .. note::
    The baseline is not rebuilt after an ``opkg`` command that fails, even if
@@ -217,8 +218,8 @@ If they are, rebuild the baseline to record the new system state:
 Check the system log for more information. ``baseline rebuild pending; skipping
 integrity check`` means the check was skipped because a baseline rebuild was in
 progress. The next daily check is likely to run normally. ``BASELINE DATABASE
-CHECKSUM MISMATCH`` or ``baseline checksum missing`` means the baseline cannot be
-verified. This may indicate tampering or filesystem corruption. Investigate,
+CHECKSUM MISMATCH`` or ``baseline checksum missing`` means the baseline cannot
+be verified. This may indicate tampering or filesystem corruption. Investigate,
 then rebuild the baseline:
 
 .. code:: bash

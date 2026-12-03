@@ -12,48 +12,44 @@ Introduction
 NI Linux Real-Time (NILRT) installs software from package feeds hosted by NI.
 When NI fixes a problem in a package, including a security vulnerability, it
 publishes an updated version of that package to the feeds for the affected
-release. Checking for and installing these updates regularly keeps a target's
+release. Regularly checking for and installing these updates keeps a system's
 software current.
 
-This page describes how to use ``opkg`` on the target to check for updated
-packages and install them.
+This page describes how to use ``opkg`` to check for updated packages and
+install them.
 
 .. note::
    Package updates keep the software of the installed NILRT release current. To
-   move a target to a new NILRT release, install the new base system image with
+   move a system to a new NILRT release, install the new base system image with
    NI MAX, NI Package Manager, or SystemLink. Refer to the
-   :doc:`../policies/security_response_policy` for how NI handles
-   vulnerabilities.
+   :doc:`../policies/security_response_policy` for information about NI's
+   security response policy.
 
 Requirements
 ============
 
-- The target has a base system image installed and is booted into run mode.
-- The target can access the package feeds over the network. On an image built by
-  NI, the feeds are hosted on ``download.ni.com``.
-- You are logged in to the target as ``root`` (for example, over SSH).
-
-The configured feeds are listed in the ``/etc/opkg/`` configuration files:
-
-.. code:: bash
-
-   grep -h '^src' /etc/opkg/*.conf
-
-``opkg`` verifies the signature of each feed before using it. If ``opkg update``
-reports a signature error, the signing keys on the target may be out of date.
-Refer to :doc:`../opkg-keyrings/opkg-keyrings_index`.
+- The system has a base system image installed and is booted into run mode.
+- The system can access the package feeds over the network. The default
+  configuration refers to NI-provided feeds hosted on ``download.ni.com``.
+- You are logged in to the system as a user with root permissions (for example,
+  over SSH).
 
 Checking for Updates
 ====================
 
-First, download the latest package lists from the feeds:
+First, update the list of available packages:
 
 .. code:: bash
 
    opkg update
 
-``opkg update`` only refreshes the lists of available packages. It does not
+``opkg update`` only updates the list of available packages. It does not
 install or change any software.
+
+.. note::
+   ``opkg`` verifies the signature of each feed before using it. If
+   ``opkg update`` reports a signature error, the signing keys on the system
+   may be out of date. Refer to :doc:`../opkg-keyrings/opkg-keyrings_index`.
 
 Then list the installed packages that have a newer version available:
 
@@ -71,16 +67,16 @@ version:
 
 If the command prints nothing, all installed packages are up to date.
 
-To count the available updates, or to check a single package:
+To check a single package:
 
 .. code:: bash
 
-   opkg list-upgradable | wc -l
    opkg list-upgradable | grep openssl
 
 .. note::
-   ``opkg list-upgradable`` compares against the package lists downloaded by the
-   last ``opkg update``. Run ``opkg update`` first to get current results.
+   ``opkg list-upgradable`` uses the package list downloaded by the last
+   ``opkg update`` operation. Run ``opkg update`` first to get up-to-date
+   results.
 
 Installing Updates
 ==================
@@ -97,59 +93,40 @@ To install all available updates:
 
    opkg upgrade
 
-To install the update for specific packages only:
+To install updates only for specific packages:
 
 .. code:: bash
 
    opkg upgrade openssl openssl-conf
 
-After the upgrade finishes, check its output for errors. Then reboot the target
-so that every upgraded component, including the kernel, libraries, and running
-services, is in use:
+After the upgrade operation finishes, check the output for errors. Updates to
+components that were already in use by the running system might not take
+effect until after a reboot:
 
 .. code:: bash
 
    reboot
 
 .. note::
-   Upgrading packages can change the behavior of software on the target. Test
-   updates on a non-production target before applying them to deployed systems.
-
-Checking for Updates Automatically
-==================================
-
-To check for updates on a schedule and record the result in the system log,
-add a cron entry. For example, create ``/etc/cron.d/opkg-check`` with the
-following content to check daily at 01:00 UTC:
-
-.. code:: text
-
-   PATH=/usr/sbin:/usr/bin:/sbin:/bin
-   0 1 * * * root opkg update >/dev/null 2>&1 && logger -t opkg-check "$(opkg list-upgradable | wc -l) package update(s) available"
-
-View the results with:
-
-.. code:: bash
-
-   grep opkg-check /var/log/messages
-
-This only reports available updates; install them as described in
-`Installing Updates`_.
+   Upgrading packages can change the behavior of software on the system. Test
+   updates on a non-production system before applying them to production
+   systems.
 
 Troubleshooting
 ===============
 
-**opkg update fails to download the package lists:** Verify that the target
+**opkg update fails to download the package lists:** Verify that the system
 has network access to the feeds and can resolve their host names. Some networks
-require a proxy; refer to the ``opkg.conf`` documentation for the ``http_proxy``
-option.
+require a proxy. Set the ``http_proxy`` and ``https_proxy`` options in an
+``/etc/opkg/*.conf`` file, as described in the `opkg.conf documentation
+<https://git.yoctoproject.org/opkg/tree/man/opkg.conf.5.in>`_.
 
 **opkg update reports a signature error:** Update the signing keys as described
 in :doc:`../opkg-keyrings/opkg-keyrings_index`, then run ``opkg update`` again.
 
 **An upgrade fails while configuring a package:** Review the error in the
-``opkg`` output. After resolving it, run ``opkg configure`` to finish
-configuring any packages that were installed but not configured, then run
+``opkg`` output. After resolving the error, run ``opkg configure`` to finish
+configuring any packages that were installed but not configured. Finally, run
 ``opkg upgrade`` again.
 
 Additional Resources

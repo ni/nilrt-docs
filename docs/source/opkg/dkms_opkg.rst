@@ -168,6 +168,7 @@ For more information on the format of ``dkms.conf`` refer to the `dkms man page 
 
 
 .. literalinclude:: source_files/dkms-opkg/usr/src/hello-0.1/dkms.conf
+   :language: none
 
 
 Testing the Module with DKMS
@@ -249,6 +250,7 @@ In this case it's particularly important to ensure that the package depends on D
 This ensures all the required dependencies to dynamically compile the module are present before attempting to install it.
 
 .. literalinclude:: source_files/dkms-opkg/CONTROL/control
+   :language: none
 
 
 The debian-binary File
@@ -258,6 +260,7 @@ This file should be a text file containing only the following line, as described
 
 
 .. literalinclude:: source_files/dkms-opkg/debian-binary
+   :language: none
 
 
 Scripts

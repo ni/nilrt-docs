@@ -105,8 +105,8 @@ Control File
 The control file describes the package's dependencies, maintainer, name, version, and other information required by opkg to ensure proper installation.
 Much of this information will also be returned if the ``opkg info`` command is run on a built or installed package.
 
-.. include:: source_files/opkg-intro/CONTROL/control
-   :literal:
+.. literalinclude:: source_files/opkg-intro/CONTROL/control
+   :language: none
 
 
 Script File

@@ -171,7 +171,7 @@ So they should be ``bash`` compatible shell scripts on NILRT.
      - Reload system daemons that were affected by the removal of this package.
 
 ``postinst`` and ``prerm`` are the most commonly used scripts, and are often used to start and stop daemons that are included in a package.
-You are not required to include any script that you do not have a need for.
+You are not required to include any script that you do not need.
 
 .. important::
    In order to build a package, all scripts must have executable privileges.

@@ -43,42 +43,43 @@ You might want to use firewalld if you need to:
 Availability
 ============
 
-firewalld is included in NILRT base system images. On older images it can be
-installed from the NILRT package feed with ``opkg``:
+firewalld is included in NILRT base system images starting with [placeholder].
+On older images, starting with the 2025Q1 release, firewalld can be installed
+from the NILRT package feed with ``opkg``:
 
 .. code:: bash
 
    opkg update
-   opkg install firewalld ni-firewalld-servicedefs ni-firewall-dropins
+   opkg install firewalld ni-firewalld-servicedefs
 
 Enabling the Firewall
 =====================
 
-The firewall is enabled by default. It is controlled by the
-``firewall.enabled`` setting in the ``SystemSettings`` section of
-``/etc/natinst/share/ni-rt.ini``. If the setting is not present, the firewall
-is enabled.
+The firewall is enabled by default when the system boots. This behavior can be
+configured in NI Hardware Manager using the **Enable firewall** checkbox in the
+Startup Settings section of the Configuration Pane.
 
-To disable the firewall, set the token to ``False``, then restart firewalld
-(which stops it) or reboot the system:
+.. note::
+   NI Hardware Manager changes the firewall behavior on a NILRT system using the
+   ``firewall.enabled`` setting in the ``SystemSettings`` section of
+   ``/etc/natinst/share/ni-rt.ini``.
 
-.. code:: bash
+   You can change this setting from the command line on a NILRT system by
+   calling **nirtcfg** and then calling the firewalld init script or rebooting
+   the system:
 
-   /usr/local/natinst/bin/nirtcfg --set section=SystemSettings,token=firewall.enabled,value=False
-   /etc/init.d/firewalld restart
+   .. code:: bash
 
-To enable the firewall again, set the token to ``True``, then start firewalld or
-reboot the system:
+      /usr/local/natinst/bin/nirtcfg --set section=SystemSettings,token=firewall.enabled,value=False
+      /etc/init.d/firewalld restart
 
-.. code:: bash
+   To enable the firewall again, use the steps above with the value set to
+   ``True``.
 
-   /usr/local/natinst/bin/nirtcfg --set section=SystemSettings,token=firewall.enabled,value=True
-   /etc/init.d/firewalld start
-
-While the firewall is disabled, ``/etc/init.d/firewalld start`` reports
-``firewalld is disabled`` and does nothing. The saved configuration is kept and
-is still updated when packages are installed or removed, so it is ready when
-the firewall is enabled.
+Disabling the firewall on boot does not discard the current firewall
+configuration. The configuration remains and continues to be updated when
+packages are installed or removed. Any updates to the firewall configuration
+will take effect the next time the firewall is enabled.
 
 Checking the Firewall Status
 ============================
@@ -113,7 +114,8 @@ By default, the firewall is configured as follows:
 - The default (and active) zone is ``public``.
 - The ``public`` zone allows the ``ssh`` and ``dhcpv6-client`` services so that
   remote login and IPv6 address configuration continue to work.
-- When ``ni-firewalld-servicedefs`` is installed (the default on NILRT images),
+- When ``ni-firewalld-servicedefs`` is installed (the default starting with
+  NILRT version [placeholder]),
   several core services are also opened in the ``public`` zone to enable remote
   configuration of the system. These services include: ``ni-service-locator``,
   ``ni-mxs``, ``ni-logos-xt``, ``http``, ``https``, and ``mdns``. These services
@@ -144,7 +146,7 @@ do **not** automatically open them. To open a service's ports, add it to a zone
 
 The service definition files are installed under
 ``/usr/lib/firewalld/services/`` and are available to ``firewall-cmd`` by name.
-Commonly used NI services include:
+Commonly used services include:
 
 .. list-table::
    :header-rows: 1
@@ -187,10 +189,11 @@ Commonly used NI services include:
      - tcp/49580
      - OPC UA protocol.
 
-Additional definitions are provided for ``dnp3``, ``dstp``,
-``ethernet-ip`` (and its explicit/implicit variants), ``iec-60870-5-104``,
-``iec-61850``, ``ni-dnet``, ``ni-rfsa-sfp``, ``ni-rfsa-classic-sfp``, and
-``ni-rfsg-sfp``.
+List all service definitions available on the system with:
+
+.. code:: bash
+
+   firewall-cmd --get-services
 
 View the ports and protocols defined for a service with:
 
@@ -314,12 +317,12 @@ Opening Services Automatically
 
 NILRT provides a declarative mechanism for a package to request that its
 services be opened, without calling ``firewall-cmd`` itself. The services are
-opened in the ``ni-dropins`` firewalld policy, which applies to traffic from the
-``public`` and ``work`` zones.
+opened using an ``ni-dropins`` firewalld policy, which applies to traffic from
+the ``public`` and ``work`` zones.
 
 To use it, install the following:
 
-#. one or more service definition files (as described above), and
+#. one or more service definition files (as described above)
 #. a marker file under ``/etc/ni/firewall/open.d/``.
 
 A marker file lists one or more services to open. The file contents should
@@ -328,14 +331,15 @@ ignored. A marker file with no service lines opens a single service with the sam
 name as the marker file.
 
 For example, an empty marker file named ``/etc/ni/firewall/open.d/my-app`` opens
-the ``my-app`` service. A marker file with the following contents opens both the
-``my-app`` service and LabVIEW Real-Time target access:
+the ``my-app`` service. If ``my-app`` also runs a Modbus TCP server, a marker
+file with the following contents opens both the ``my-app`` service and the
+``modbus`` service:
 
 .. code:: text
 
    # Services required by my-app
    my-app
-   ni-labview-realtime
+   modbus
 
 The ``/usr/bin/ni-firewall-apply`` script processes the marker files. It opens
 every service named by a current marker file. It also closes any service it
@@ -351,7 +355,7 @@ instead of waiting for the next time firewalld starts:
 
    ni-firewall-apply
 
-List the services opened by marker files with:
+List the services opened by all marker files:
 
 .. code:: bash
 
@@ -401,8 +405,13 @@ The NILRT network configuration utility (``ninetcfgutil``) includes the
 firewalld configuration directories (``/etc/firewalld`` and
 ``/etc/sysconfig/firewalld``) in its export/import set. As a result, permanent
 firewall changes are preserved when a system configuration is exported and
-restored, or when a system is replicated. Refer to the system replication
-documentation for details on exporting and restoring system configuration.
+restored. Marker files under ``/etc/ni/firewall/open.d/`` are not included.
+Packages install their own marker files again when they are reinstalled. Marker
+files that you created by hand must be created again.
+
+USB-based system replication copies the full disk contents, including the
+firewall configuration and marker files. Refer to
+:doc:`../system_replication/system_replication`.
 
 Troubleshooting
 ===============
@@ -442,9 +451,9 @@ it.
 **A service was not opened:** Confirm that both the service definition file and
 the marker file exist. Then run ``ni-firewall-apply`` and check
 ``/var/lib/ni/firewall/applied`` for the services it opened, or list them with
-``firewall-cmd --policy=ni-dropins --list-services``. When it runs after
-an ``opkg`` transaction, its output is logged to ``/var/log/messages`` with the
-``ni-firewall-apply`` tag.
+``firewall-cmd --policy=ni-dropins --list-services``. When
+``ni-firewall-apply`` runs after an ``opkg`` transaction, its output is logged
+to ``/var/log/messages`` with the ``ni-firewall-apply`` tag.
 
 Additional Resources
 ====================

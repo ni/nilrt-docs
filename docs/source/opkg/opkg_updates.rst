@@ -10,18 +10,19 @@ Introduction
 ============
 
 NI Linux Real-Time (NILRT) installs software from package feeds hosted by NI.
-When NI fixes a problem in a package, including a security vulnerability, it
-publishes an updated version of that package to the feeds for the affected
-release. Regularly checking for and installing these updates keeps a system's
-software current.
+NI can publish updated versions of packages to the feeds of an existing
+release, for example to fix a critical security vulnerability. Regularly
+checking for and installing these updates keeps a system's software current.
 
 This page describes how to use ``opkg`` to check for updated packages and
 install them.
 
 .. note::
-   Package updates keep the software of the installed NILRT release current. To
-   move a system to a new NILRT release, install the new base system image with
-   NI MAX, NI Package Manager, or SystemLink. Refer to the
+   Package updates keep the software of the installed NILRT release current.
+   Not all fixes are published as package updates. Some security fixes are only
+   available in a newer NILRT release. To move a system to a new NILRT release,
+   install the new base system image with NI MAX, NI Package Manager, or
+   SystemLink. Refer to the
    :doc:`../policies/security_response_policy` for information about NI's
    security response policy.
 

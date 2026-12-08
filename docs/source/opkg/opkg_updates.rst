@@ -117,9 +117,26 @@ Troubleshooting
 
 **opkg update fails to download the package lists:** Verify that the system
 has network access to the feeds and can resolve their host names. Some networks
-require a proxy. Set the ``http_proxy`` and ``https_proxy`` options in an
-``/etc/opkg/*.conf`` file, as described in the `opkg.conf documentation
-<https://git.yoctoproject.org/opkg/tree/man/opkg.conf.5.in>`_.
+require a proxy. To configure one, create a file such as
+``/etc/opkg/proxy.conf`` with the following content, replacing the address and
+port with those of your proxy:
+
+.. code:: text
+
+   option http_proxy http://proxy.example.com:8080
+   option https_proxy http://proxy.example.com:8080
+
+If the proxy requires authentication, also add the ``proxy_user`` and
+``proxy_passwd`` options. To bypass the proxy for some hosts, add the
+``no_proxy`` option with a comma-separated list of domains, such as:
+
+.. code:: text
+
+   option proxy_user myuser
+   option proxy_passwd mypassword
+   option no_proxy example.com,example.org
+
+Then run ``opkg update`` again.
 
 **opkg update reports a signature error:** Update the signing keys as described
 in :doc:`../opkg-keyrings/opkg-keyrings_index`, then run ``opkg update`` again.

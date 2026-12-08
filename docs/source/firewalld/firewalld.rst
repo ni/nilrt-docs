@@ -43,9 +43,8 @@ You might want to use firewalld if you need to:
 Availability
 ============
 
-firewalld is included in NILRT base system images starting with [placeholder].
-On older images, starting with the 2025Q1 release, firewalld can be installed
-from the NILRT package feed with ``opkg``:
+firewalld is included in the NILRT base system image. If your system image does
+not include it, install it from the NILRT package feed with ``opkg``:
 
 .. code:: bash
 
@@ -55,9 +54,9 @@ from the NILRT package feed with ``opkg``:
 Enabling the Firewall
 =====================
 
-The firewall is enabled by default when the system boots. This behavior can be
-configured in NI Hardware Manager using the **Enable firewall** checkbox in the
-Startup Settings section of the Configuration Pane.
+The firewall is disabled by default. To start the firewall when the system
+boots, select the **Enable firewall** checkbox in the Startup Settings section
+of the Configuration Pane in NI Hardware Manager.
 
 .. note::
    NI Hardware Manager changes the firewall behavior on a NILRT system using the
@@ -70,11 +69,11 @@ Startup Settings section of the Configuration Pane.
 
    .. code:: bash
 
-      /usr/local/natinst/bin/nirtcfg --set section=SystemSettings,token=firewall.enabled,value=False
+      /usr/local/natinst/bin/nirtcfg --set section=SystemSettings,token=firewall.enabled,value=True
       /etc/init.d/firewalld restart
 
-   To enable the firewall again, use the steps above with the value set to
-   ``True``.
+   To disable the firewall again, use the steps above with the value set to
+   ``False``.
 
 Disabling the firewall on boot does not discard the current firewall
 configuration. The configuration remains and continues to be updated when
@@ -114,8 +113,8 @@ By default, the firewall is configured as follows:
 - The default (and active) zone is ``public``.
 - The ``public`` zone allows the ``ssh`` and ``dhcpv6-client`` services so that
   remote login and IPv6 address configuration continue to work.
-- When ``ni-firewalld-servicedefs`` is installed (the default starting with
-  NILRT version [placeholder]),
+- When ``ni-firewalld-servicedefs`` is installed (included in the base system
+  image),
   several core services are also opened in the ``public`` zone to enable remote
   configuration of the system. These services include: ``ni-service-locator``,
   ``ni-mxs``, ``ni-logos-xt``, ``http``, ``https``, and ``mdns``. These services
@@ -365,7 +364,9 @@ Opening Services Automatically via Packages
 -------------------------------------------
 
 If you build your own packages, include the service definition files and marker
-files in your package recipe:
+files in your package recipe. Add a runtime dependency on
+``ni-firewall-dropins``, which provides ``ni-firewall-apply``, the
+``ni-dropins`` policy, and the ``opkg`` hook that opens the services:
 
 .. code:: bash
 
@@ -373,6 +374,10 @@ files in your package recipe:
        file://my-app.xml \
        file://open.d/my-app \
    "
+
+   FILES:${PN} += "${libdir}/firewalld/services/my-app.xml"
+
+   RDEPENDS:${PN} += "ni-firewall-dropins (>= 1.1)"
 
    do_install:append () {
        install -D -m 0644 ${UNPACKDIR}/my-app.xml \

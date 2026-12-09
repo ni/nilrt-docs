@@ -85,21 +85,43 @@ Run the upgrade from runmode:
 
 The same commands work in safemode. The feeds configured in safemode are the
 feeds of the release the safemode came from, and contain only the
-``ni-safemode-image`` version that is already installed. Add a file under
-``/etc/opkg/`` with the feed you want to upgrade from before you run
-``opkg update``. The file is lost at the next reboot.
+``ni-safemode-image`` version that is already installed. Before you run
+``opkg update``, add the feed you want to upgrade from in a file under
+``/etc/opkg/`` whose name ends in ``.conf``. ``opkg`` ignores files with other
+names. For example:
 
-If the upgrade is interrupted, for example by a power loss, run
-``opkg configure ni-safemode-image``, or install the same package version
-again. Either one completes the upgrade.
+.. code:: bash
+
+    echo "src/gz safemode-upgrade https://<feed server>/<path>" > /etc/opkg/safemode-upgrade.conf
+
+The file is lost at the next reboot.
+
+If the upgrade is interrupted, for example by a power loss:
+
+- **In runmode:** run ``opkg configure ni-safemode-image``.
+- **In safemode, after a reboot:** the package and its ``opkg`` state are lost
+  with the RAM-backed file system, so ``opkg configure`` cannot complete it.
+  Add the feed file again, then install the same ``ni-safemode-image`` version
+  again. A different version is refused until the interrupted one completes,
+  and the error message names the version to install.
+
+  .. code:: bash
+
+      opkg update
+      opkg install ni-safemode-image
 
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================
 
 Some NI targets cannot keep date and time. Without a correct clock, these
-targets cannot rotate compromised certificates. After a power loss, the clock
-can be wrong until it is set again. Until the clock is set, certificate checks
-can fail, and ``opkg update`` can fail with a certificate error.
+targets cannot reliably check whether a certificate is valid. After a power
+loss, the clock can be wrong until it is set again. Until the clock is set,
+certificate checks can fail, and ``opkg update`` can fail with a certificate
+error.
+
+Setting the clock only makes the validity check reliable. It does not revoke a
+compromised certificate. Compromised certificates are replaced or removed by a
+separate update, such as a newer ``ca-certificates`` package.
 
 What You Need to Do
 -------------------

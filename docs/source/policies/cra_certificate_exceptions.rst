@@ -35,20 +35,63 @@ TLS security on the target. Set the clock instead, as described below.
 Exception 1: Safemode Certificates
 ==================================
 
-Safemode cannot update its certificates in place. It has no package feed
-client, and its root file system is held in RAM. Its certificates change only
-when the safemode image is replaced. Whether a package installed in safemode
-survives a reboot is *In progress*.
+Safemode cannot keep certificate updates. Safemode includes ``opkg``, but its
+root file system is held in RAM, so a package installed in safemode, such as a
+newer ``ca-certificates``, is lost at the next reboot. Its certificates change
+only when the safemode image is replaced.
 
 What You Need to Do
 -------------------
 
-#. Upgrade safemode periodically with the ``ni-safemode-image`` package. The
-   upgrade method and the upgrade interval are *In progress*.
+Upgrade safemode periodically by installing the ``ni-safemode-image`` package.
+The package carries a complete safemode image and applies it to the boot
+partition. The upgrade interval is *In progress*.
 
-#. Run the upgrade from runmode. The steps for upgrading from safemode are
-   *In progress*. The system clock must be correct for ``opkg`` to reach an
-   HTTPS feed.
+Run the upgrade from runmode:
+
+#. Check that the system clock is correct. ``opkg`` checks the feed's TLS
+   certificate against the system clock.
+
+   .. code:: bash
+
+       date
+
+#. Check the installed safemode version.
+
+   .. code:: bash
+
+       /usr/local/natinst/bin/nisafemodeversion
+
+#. Update the package lists and check the available version.
+
+   .. code:: bash
+
+       opkg update
+       opkg info ni-safemode-image
+
+#. Install the package. If it is already installed, use
+   ``opkg upgrade ni-safemode-image`` instead.
+
+   .. code:: bash
+
+       opkg install ni-safemode-image
+
+#. Check that the safemode version changed. The new safemode is used the next
+   time the target boots into safemode.
+
+   .. code:: bash
+
+       /usr/local/natinst/bin/nisafemodeversion
+
+The same commands work in safemode. The feeds configured in safemode are the
+feeds of the release the safemode came from, and contain only the
+``ni-safemode-image`` version that is already installed. Add a file under
+``/etc/opkg/`` with the feed you want to upgrade from before you run
+``opkg update``. The file is lost at the next reboot.
+
+If the upgrade is interrupted, for example by a power loss, run
+``opkg configure ni-safemode-image``, or install the same package version
+again. Either one completes the upgrade.
 
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================
@@ -71,9 +114,8 @@ What You Need to Do
    ``opkg update``. The command and service for this step are *In progress*.
 
 #. Run ``opkg update`` after the clock is correct. If the clock is earlier than
-   the start of the feed certificate's validity, ``opkg update`` fails with a
-   certificate error. The exact error text is *In progress*. This example is
-   from a host test and is not yet confirmed on ``opkg``:
+   the start of the feed certificate's validity, ``opkg update`` fails with an
+   error such as:
 
    .. code:: text
 
@@ -113,9 +155,9 @@ this page when it is confirmed.
      - In progress
      - The default NI feed URI uses HTTPS. Confirmation for all NI images is in
        progress. Check the feed URIs on your target as described above.
-   * - Safemode upgrade method
+   * - Safemode upgrade testing
      - In progress
-     - The method for upgrading safemode on a target is being documented.
+     - The upgrade steps above are being tested on x64 and ARM targets.
    * - Time service at boot
      - In progress
      - Confirmation that a network time service starts at boot on each image is
@@ -134,13 +176,14 @@ this page when it is confirmed.
        Check your target's user manual until the list is published.
    * - Clock error message in ``opkg update``
      - In progress
-     - The error for a clock set before the certificate's validity is *In
-       progress*. The error for a clock set after the certificate expires is
-       also *In progress*.
+     - The error for a clock set before the certificate's validity is shown
+       above. The error for a clock set after the certificate expires is *In
+       progress*.
    * - Certificate rejection on NI targets
      - In progress
-     - Rejection of a certificate that is not yet valid was tested on a host
-       system. Confirmation on x64 and ARM NI targets is in progress.
+     - Rejection of a certificate that is not yet valid is confirmed with
+       ``opkg update`` on an x64 NI target in safemode. Confirmation in runmode
+       and on ARM targets is in progress.
    * - Feeds added by customers
      - In progress
      - Whether feeds added outside the NI feeds must use HTTPS is being decided.

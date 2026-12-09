@@ -101,14 +101,15 @@ If the upgrade is interrupted, for example by a power loss:
 - **In runmode:** run ``opkg configure ni-safemode-image``.
 - **In safemode, after a reboot:** the package and its ``opkg`` state are lost
   with the RAM-backed file system, so ``opkg configure`` cannot complete it.
-  Add the feed file again, then install the same ``ni-safemode-image`` version
-  again. A different version is refused until the interrupted one completes,
-  and the error message names the version to install.
+  Install the same ``ni-safemode-image`` package again. A different version
+  is refused until the interrupted one completes, and the error message names
+  the safemode version to install. For example, safemode ``27.0.0d162`` is
+  package version ``27.0.0.0.162``. Because the feed might now offer a newer
+  version, install the exact ``.ipk`` file by its URL or local path:
 
   .. code:: bash
 
-      opkg update
-      opkg install ni-safemode-image
+      opkg install https://<feed server>/<path>/ni-safemode-image_27.0.0.0.162-r0.0_x64.ipk
 
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================

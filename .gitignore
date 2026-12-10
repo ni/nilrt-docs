@@ -3,3 +3,4 @@ docs/build/
 
 # MAKEFILE INTERMEDIATE FILES
 docs/source/opkg/source_files/*.tar.gz
+docs/source/cross_compile/source_files/*.tar.gz

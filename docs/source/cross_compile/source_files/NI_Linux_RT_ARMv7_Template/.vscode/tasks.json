@@ -6,7 +6,7 @@
         {
             "label": "CMake Generate Build Files",
             "type": "shell",
-            "command": "cmake -G Ninja ${workspaceFolder}/build",
+            "command": "cmake -G Ninja ${workspaceFolder}",
             "options": {
                 "cwd": "${workspaceFolder}/build"
             },

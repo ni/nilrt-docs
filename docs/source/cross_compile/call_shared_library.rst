@@ -200,7 +200,7 @@ configurations need added. For more information on these configurations,
 refer to the official `CMake
 documentation <https://cmake.org/cmake/help/latest/>`__.
 
-1. Open the *<project directory>/build/CMakeLists.txt* file in the
+1. Open the *<project directory>/CMakeLists.txt* file in the
    Visual Studio Code editor.
 
 2. Add the following lines to the end of the file. Note the inclusion of
@@ -219,7 +219,7 @@ documentation <https://cmake.org/cmake/help/latest/>`__.
          project(callingSharedObject)
          set(EXECUTABLE_OUTPUT_PATH bin)
          set(CMAKE_BUILD_TYPE Debug)
-         add_executable(callingSharedObject ../src/callingSharedObject.c)
+         add_executable(callingSharedObject src/callingSharedObject.c)
          include_directories(${toolchainpath}/core2-64-nilrt-linux/usr/local/include)
          target_link_libraries(callingSharedObject myLib)
 
@@ -232,7 +232,7 @@ documentation <https://cmake.org/cmake/help/latest/>`__.
            project(callingSharedObject)
            set(EXECUTABLE_OUTPUT_PATH bin)
            set(CMAKE_BUILD_TYPE Debug)
-           add_executable(callingSharedObject ../src/callingSharedObject.c)
+           add_executable(callingSharedObject src/callingSharedObject.c)
            include_directories(${toolchainpath}/cortexa9-vfpv3-nilrt-linuxgnueabi/usr/local/include)
            target_link_libraries(callingSharedObject myLib)
 
@@ -265,8 +265,6 @@ more information on creating and using tasks.
      Terminal window. There should be several new files in the *build/*
      directory of the project including a new *bin/* directory for the
      build output, *build.ninja,* and *CMakeCache.txt*.
-
-   .. image:: media/call_so/image15.png
 
 5. Run the build using Ninja using the task defined in *tasks.json*.
    Open the Command Palette and select **Tasks: Run Task** again.

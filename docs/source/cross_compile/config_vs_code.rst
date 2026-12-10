@@ -115,7 +115,9 @@ these steps:
 
 5. Complete *tasks.json* as follows. These commands will allow quick
    usage of the external utilities such as CMake and Ninja directly from
-   Visual Studio Code.
+   Visual Studio Code. The CMake task runs from the *build* directory
+   and reads *CMakeLists.txt* from the project root, so all generated
+   files stay in *build*.
 
    .. code:: json
 
@@ -128,7 +130,7 @@ these steps:
           {
             "label": "CMake Generate Build Files",
             "type": "shell",
-            "command": "cmake -G Ninja ${workspaceFolder}/build",
+            "command": "cmake -G Ninja ${workspaceFolder}",
             "options": {
               "cwd": "${workspaceFolder}/build"
             },
@@ -167,7 +169,7 @@ these steps:
            {
               "label": "CMake Generate Build Files",
               "type": "shell",
-              "command": "cmake \"Unix Makefiles\" ${workspaceFolder}/build",
+              "command": "cmake -G \"Unix Makefiles\" ${workspaceFolder}",
               "options": {
                 "cwd": "${workspaceFolder}/build"
               },
@@ -421,12 +423,14 @@ the version of CMake used on the system.
    Real-Time images. Paths may differ based on the toolchain and versions
    used.
 
-1. In the *build* directory of the project, create a new file using the
-   **New File** button. Name the file *CMakeLists.txt*.
+1. In the top-level directory of the project, create a new file using
+   the **New File** button. Name the file *CMakeLists.txt*.
 
-   .. image:: media/config_vscode/image16.png
-
-   .. image:: media/config_vscode/image17.png
+   .. note::
+      *CMakeLists.txt* is a source file and belongs in the project
+      root, alongside *src*. The *build* directory only holds generated
+      files, which can be deleted and regenerated at any time, and
+      should not be checked into source control.
 
 2. The first thing needed in the configuration is the specific compiler
    and search path settings for the NI Linux Real-Time toolchain.

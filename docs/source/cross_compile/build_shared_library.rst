@@ -115,7 +115,7 @@ for all NI Linux Real-Time compilations. For more information on these
 configurations, refer to the official `CMake
 documentation <https://cmake.org/cmake/help/latest/>`__.
 
-1. Open the *<project directory>/build/CMakeLists.txt* file in the
+1. Open the *<project directory>/CMakeLists.txt* file in the
    Visual Studio Code editor.
 2. | Add the following lines to the end of the file.
    
@@ -126,8 +126,8 @@ documentation <https://cmake.org/cmake/help/latest/>`__.
       project(myLib)
       set(CMAKE_LIBRARY_OUTPUT_DIRECTORY bin)
       set(CMAKE_BUILD_TYPE Debug)
-      add_library(myLib SHARED ../src/myLib.c
-        ../src/myLib.h)
+      add_library(myLib SHARED src/myLib.c
+        src/myLib.h)
 
 3. Save *CMakeLists.txt.*
 
@@ -170,8 +170,6 @@ information on creating and using tasks.
      Terminal window. There should be several new files in the *build/*
      directory of the project including a new *bin/* directory for the
      build output, *build.ninja,* and *CMakeCache.txt*.
-   
-   .. image:: media/build_so/image10.png
 
 5. Run the build using Ninja using the task defined in *tasks.json*.
    Open the Command Palette and select **Tasks: Run Task** again.

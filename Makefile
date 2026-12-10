@@ -28,9 +28,28 @@ $(dkms_opkg_dist) : $(shell find $(srcdir)/opkg/source_files/dkms-opkg/ -type f)
 	$(TAR) -czf $@ -C $(@D) dkms-opkg/
 
 
+# Git does not track empty directories, so create the template's empty
+# build/ and src/ directories before packing it.
+define pack_vscode_template
+	mkdir -p $(@D)/$(@F:.tar.gz=)/build $(@D)/$(@F:.tar.gz=)/src
+	$(TAR) -czf $@ -C $(@D) $(@F:.tar.gz=)/
+endef
+
+x64_template_dist = $(srcdir)/cross_compile/source_files/NI_Linux_RT_x64_Template.tar.gz
+$(x64_template_dist) : $(shell find $(srcdir)/cross_compile/source_files/NI_Linux_RT_x64_Template/ -type f)
+	$(pack_vscode_template)
+
+
+armv7_template_dist = $(srcdir)/cross_compile/source_files/NI_Linux_RT_ARMv7_Template.tar.gz
+$(armv7_template_dist) : $(shell find $(srcdir)/cross_compile/source_files/NI_Linux_RT_ARMv7_Template/ -type f)
+	$(pack_vscode_template)
+
+
 OBJ = \
 	$(opkg_intro_dist) \
-	$(dkms_opkg_dist)
+	$(dkms_opkg_dist) \
+	$(x64_template_dist) \
+	$(armv7_template_dist)
 
 
 # ==============================================================================

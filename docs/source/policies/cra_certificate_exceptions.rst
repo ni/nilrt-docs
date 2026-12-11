@@ -31,9 +31,10 @@ Exception 1: Safemode Certificates
 ==================================
 
 Safemode cannot keep certificate updates. Safemode includes ``opkg``, but its
-root file system is held in RAM, so a package installed in safemode, such as a
-newer ``ca-certificates``, is lost at the next reboot. Its certificates change
-only when the safemode image is replaced.
+root file system is held in RAM, so a package installed in safemode is lost at
+the next reboot. A safemode upgrade installs the certificates bundled in that
+safemode image, which are current as of the image build. There is no separate
+certificate update option yet.
 
 What You Need to Do
 -------------------
@@ -115,9 +116,9 @@ loss, the clock can be wrong until it is set again. Until the clock is set,
 certificate checks can fail, and ``opkg update`` can fail with a certificate
 error.
 
-Setting the clock only makes the validity check reliable. It does not revoke a
-compromised certificate. Compromised certificates are replaced or removed by a
-separate update, such as a newer ``ca-certificates`` package.
+Setting the clock only makes the validity check reliable. It does not revoke or
+replace a compromised certificate. For safemode, the certificates are updated
+by a safemode upgrade (Exception 1).
 
 What You Need to Do
 -------------------

@@ -105,20 +105,32 @@ The file is lost at the next reboot.
 How to Recover
 --------------
 
+The upgrade commands above need a target that boots into the mode where you
+run them. Installing the package copies the new safemode image over the current
+one on the boot partition. If the copy is interrupted, for example by a power
+loss, the image on the boot partition can be incomplete, and safemode might not
+boot.
+
 If the upgrade is interrupted, for example by a power loss:
 
-- **In runmode:** run ``opkg configure ni-safemode-image``.
-- **In safemode, after a reboot:** the package and its ``opkg`` state are lost
-  with the RAM-backed file system, so ``opkg configure`` cannot complete it.
-  Install the same ``ni-safemode-image`` package again. A different version
-  is refused until the interrupted one completes, and the error message names
-  the safemode version to install. For example, safemode ``27.0.0d162`` is
-  package version ``27.0.0.0.162``. Because the feed might now offer a newer
-  version, install the exact ``.ipk`` file by its URL or local path:
+- **In runmode:** run ``opkg configure ni-safemode-image``. This completes the
+  copy that was interrupted.
+- **In safemode, after a reboot:** this needs safemode to boot. The package and
+  its ``opkg`` state are lost with the RAM-backed file system, so
+  ``opkg configure`` cannot complete it. Install the same
+  ``ni-safemode-image`` package again. A different version is refused until the
+  interrupted one completes, and the error message names the safemode version to
+  install. For example, safemode ``27.0.0d162`` is package version
+  ``27.0.0.0.162``. Because the feed might now offer a newer version, install the
+  exact ``.ipk`` file by its URL or local path:
 
   .. code:: bash
 
       opkg install https://<feed server>/<path>/ni-safemode-image_27.0.0.0.162-r0.0_x64.ipk
+
+- **If safemode does not boot:** boot into runmode and run
+  ``opkg configure ni-safemode-image``. This works only if runmode boots. This
+  page does not describe recovery for a target that boots into neither mode.
 
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================

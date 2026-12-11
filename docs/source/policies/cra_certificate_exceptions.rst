@@ -107,9 +107,13 @@ How to Recover
 
 The upgrade commands above need a target that boots into the mode where you
 run them. Installing the package copies the new safemode image over the current
-one on the boot partition. If the copy is interrupted, for example by a power
-loss, the image on the boot partition can be incomplete, and safemode might not
-boot.
+one on the boot partition. The copy can be interrupted in two ways:
+
+- **The installer reports an error.** The package configuration fails, and the
+  error message tells you to run ``opkg configure ni-safemode-image`` to finish
+  the copy (see below).
+- **Power is lost during the copy.** The image on the boot partition can be
+  incomplete, so safemode might not boot.
 
 If the upgrade is interrupted, for example by a power loss:
 

@@ -36,8 +36,18 @@ the next reboot. A safemode upgrade installs the certificates bundled in that
 safemode image, which are current as of the image build. There is no separate
 certificate update option yet.
 
-What You Need to Do
--------------------
+Known Issues
+------------
+
+- Safemode certificates cannot be updated in place. They change only when the
+  safemode image is replaced.
+- A package installed in safemode is lost at the next reboot, so it cannot
+  update the certificates.
+- The feeds configured in safemode list only the ``ni-safemode-image`` version
+  that is already installed. An upgrade from safemode needs an extra feed.
+
+How to Resolve
+--------------
 
 Upgrade safemode periodically by installing the ``ni-safemode-image`` package.
 The package carries a complete safemode image and applies it to the boot
@@ -92,6 +102,9 @@ names. For example:
 
 The file is lost at the next reboot.
 
+How to Recover
+--------------
+
 If the upgrade is interrupted, for example by a power loss:
 
 - **In runmode:** run ``opkg configure ni-safemode-image``.
@@ -120,10 +133,26 @@ Setting the clock only makes the validity check reliable. It does not revoke or
 replace a compromised certificate. For safemode, the certificates are updated
 by a safemode upgrade (Exception 1).
 
-What You Need to Do
--------------------
+Known Issues
+------------
 
-#. After a power loss, check the time on the target:
+- After a power loss, the clock can be wrong. ``opkg`` checks the feed's TLS
+  certificate against the system clock, so ``opkg update`` can fail even
+  though the feed and the network are fine.
+- If the clock is earlier than the start of the feed certificate's validity,
+  ``opkg update`` fails with:
+
+  .. code:: text
+
+      SSL certificate OpenSSL verify result: certificate is not yet valid (9)
+
+- If the clock is later than the end of the certificate's validity,
+  ``opkg update`` fails with ``certificate has expired (10)``.
+
+How to Resolve
+--------------
+
+#. Check the time on the target:
 
    .. code:: bash
 
@@ -132,15 +161,15 @@ What You Need to Do
 #. If the time is wrong, set the system clock to the correct date and time
    before you run ``opkg update``.
 
-#. Run ``opkg update`` after the clock is correct. If the clock is earlier than
-   the start of the feed certificate's validity, ``opkg update`` fails with an
-   error such as:
-
-   .. code:: text
-
-       SSL certificate OpenSSL verify result: certificate is not yet valid (9)
+#. Run ``opkg update`` after the clock is correct.
 
 #. Do not disable certificate checks to get past a clock error.
+
+How to Recover
+--------------
+
+If ``opkg update`` still fails after the clock is set, check the clock again
+and run ``opkg update`` again. Do not turn off certificate checks.
 
 Check the Feed Configuration
 ============================

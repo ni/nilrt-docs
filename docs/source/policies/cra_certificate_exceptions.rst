@@ -115,26 +115,30 @@ one on the boot partition. The copy can be interrupted in two ways:
 - **Power is lost during the copy.** The image on the boot partition can be
   incomplete, so safemode might not boot.
 
-If the upgrade is interrupted, for example by a power loss:
+Choose the recovery step by where the upgrade started:
 
-- **In runmode:** run ``opkg configure ni-safemode-image``. This completes the
-  copy that was interrupted.
-- **In safemode, after a reboot:** this needs safemode to boot. The package and
-  its ``opkg`` state are lost with the RAM-backed file system, so
-  ``opkg configure`` cannot complete it. Install the same
-  ``ni-safemode-image`` package again. A different version is refused until the
-  interrupted one completes, and the error message names the safemode version to
-  install. For example, safemode ``27.0.0d162`` is package version
-  ``27.0.0.0.162``. Because the feed might now offer a newer version, install the
-  exact ``.ipk`` file by its URL or local path:
+- **The installer reported an error, in the same session:** run
+  ``opkg configure ni-safemode-image`` in that session. The package is still
+  installed there.
+- **Power was lost, and the upgrade was started in runmode:** after the target
+  boots into runmode, run ``opkg configure ni-safemode-image``. The package is in
+  the runmode package database, so this completes the copy.
+- **Power was lost, and the upgrade was started in safemode:** the package and
+  its ``opkg`` state are lost at reboot, so ``opkg configure`` cannot complete
+  it. Install the exact interrupted package again. Use safemode if it boots, or
+  runmode if it does not. A different version is refused until the interrupted
+  one completes, and the error message names the safemode version to install.
+  For example, safemode ``27.0.0d162`` is package version ``27.0.0.0.162``.
+  The feed might now offer a newer version, so install the exact ``.ipk`` file
+  by its URL or local path:
 
   .. code:: bash
 
-      opkg install https://<feed server>/<path>/ni-safemode-image_27.0.0.0.162-r0.0_x64.ipk
+      opkg install --force-reinstall <URL or path to the ni-safemode-image package for version 27.0.0.0.162>
 
-- **If safemode does not boot:** boot into runmode and run
-  ``opkg configure ni-safemode-image``. This works only if runmode boots. This
-  page does not describe recovery for a target that boots into neither mode.
+This page does not describe recovery for a target that boots into neither mode.
+
+This page does not describe recovery for a target that boots into neither mode.
 
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================

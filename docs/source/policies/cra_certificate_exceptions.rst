@@ -143,22 +143,17 @@ This page does not describe recovery for a target that boots into neither mode.
 Exception 2: Targets Without a Battery-Backed Clock
 ===================================================
 
-Some NI targets cannot keep date and time. Without a correct clock, these
-targets cannot reliably check whether a certificate is valid. After a power
-loss, the clock can be wrong until it is set again. Until the clock is set,
-certificate checks can fail, and ``opkg update`` can fail with a certificate
-error.
+Some NI targets cannot keep date and time. After a power loss, the clock can be
+wrong. ``opkg`` checks the feed's TLS certificate against the system clock, so
+``opkg update`` can fail even though the feed and the network are fine.
 
-Setting the clock only makes the validity check reliable. It does not revoke or
-replace a compromised certificate. For safemode, the certificates are updated
-by a safemode upgrade (Exception 1).
+Setting the clock makes the check reliable again. It does not revoke or replace
+a compromised certificate. For safemode, the certificates are updated by a
+safemode upgrade (Exception 1).
 
 Known Issues
 ------------
 
-- After a power loss, the clock can be wrong. ``opkg`` checks the feed's TLS
-  certificate against the system clock, so ``opkg update`` can fail even
-  though the feed and the network are fine.
 - If the clock is earlier than the start of the feed certificate's validity,
   ``opkg update`` fails with:
 
@@ -184,12 +179,6 @@ How to Resolve
 #. Run ``opkg update`` after the clock is correct.
 
 #. Do not disable certificate checks to get past a clock error.
-
-How to Recover
---------------
-
-If ``opkg update`` still fails after the clock is set, check the clock again
-and run ``opkg update`` again. Do not turn off certificate checks.
 
 Check the Feed Configuration
 ============================

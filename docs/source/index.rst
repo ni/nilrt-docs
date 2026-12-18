@@ -32,3 +32,4 @@ NI Linux Real-Time Documentation and Tutorials
     :caption: Policies:
 
     policies/security_response_policy
+    policies/cra_certificate_exceptions

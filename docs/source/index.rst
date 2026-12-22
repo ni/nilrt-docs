@@ -7,6 +7,7 @@ NI Linux Real-Time Documentation and Tutorials
     :caption: Documentation:
 
     drivers/index
+    desktop_manager/lxdm_setup
 
 
 .. toctree::

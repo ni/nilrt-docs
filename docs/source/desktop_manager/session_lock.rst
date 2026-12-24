@@ -67,7 +67,7 @@ Check the ``Ctrl+Alt+Delete`` shortcut:
 
 .. code-block:: sh
 
-   grep 'Control><Alt>Delete' \
+   grep -F '&lt;Control&gt;&lt;Alt&gt;Delete' \
        /home/lvuser/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
 
 The value should run ``xflock4``, guarded by a check for the ``NP`` (no

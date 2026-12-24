@@ -9,9 +9,9 @@ unlocked only with the correct password of the signed-in account.
 .. note::
 
    Session locking applies to an XFCE session started through the LXDM login
-   screen. Complete :doc:`LXDM Setup <lxdm_setup>` first. If the target
-   autologs in as ``lvuser``, the session lock test is not valid until
-   autologin is disabled.
+   screen. Complete the LXDM setup procedure first (the LXDM setup page in
+   ni/nilrt-docs PR #116). If the target autologs in as ``lvuser``, the
+   session lock test is not valid until autologin is disabled.
 
 Prerequisites
 =============
